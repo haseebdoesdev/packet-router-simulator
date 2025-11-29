@@ -1,5 +1,19 @@
 # Network Packet Routing Simulator
 
+## Authors
+
+**Abdul Haseeb**  
+**Urwa Tul Wusqa**  
+**Rameesha Akram**
+
+---
+
+**Submitted to:** Sir Tanveer Ahmad  
+**Course:** Data Structures & Algorithms (DSA)  
+**Semester:** 3rd Semester Final Project
+
+---
+
 A comprehensive C++17 network simulation tool for studying packet routing, congestion control, and network behavior under various conditions.
 
 ## Features
@@ -256,11 +270,4 @@ graph.exportToJSON("network.json");
 
 ## License
 
-This project was created for educational purposes as part of a Data Structures course assignment.
-
-## Author
-
-**Abdul Haseeb**  
-Registration: FA23-BCS-120  
-Course: Information Technology  
-Submitted to: Ma'am Haseena Kainat
+This project was created for educational purposes as part of a Data Structures & Algorithms course final project (3rd Semester).
