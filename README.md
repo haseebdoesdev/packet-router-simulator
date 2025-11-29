@@ -224,16 +224,25 @@ When a packet exceeds MTU:
 
 ---
 
-## 👤 Author
+## 👥 Authors
 
-**Abdul Haseeb**  
-Registration Number: FA23-BCS-120  
-Course: Information Technology  
-Submitted to: Ma'am Haseena Kainat
+| Name | Role |
+|------|------|
+| **Abdul Haseeb** | Developer |
+| **Rameesha Akram** | Developer |
+| **Urwa Tul Wusqa** | Developer |
+
+---
+
+## 🎓 Academic Information
+
+- **Course**: Data Structures and Algorithms (DSA)
+- **Project Type**: Semester Project
+- **Instructor**: Sir Tanveer Ahmad
 
 ---
 
 ## 📄 License
 
-This project was created for educational purposes as part of a lab assignment.
+This project was created for educational purposes as part of a semester project for Data Structures and Algorithms.
 
