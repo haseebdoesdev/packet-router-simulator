@@ -1,7 +1,8 @@
 # Makefile for Network Simulator
+# For Linux/macOS - use CMake for Windows
 
 CXX = g++
-CXXFLAGS = -std=c++17 -O2 -I./include
+CXXFLAGS = -std=c++17 -O2 -Wall -Wextra -I./include
 
 # Directories
 SRC_DIR = src
@@ -10,13 +11,38 @@ OBJ_DIR = obj
 BIN_DIR = bin
 
 # Source files
-SRCS = $(wildcard $(SRC_DIR)/*.cpp)
+SRCS = $(SRC_DIR)/main.cpp \
+       $(SRC_DIR)/Simulator.cpp \
+       $(SRC_DIR)/Graph.cpp \
+       $(SRC_DIR)/Node.cpp \
+       $(SRC_DIR)/Link.cpp \
+       $(SRC_DIR)/Packet.cpp \
+       $(SRC_DIR)/Event.cpp \
+       $(SRC_DIR)/ComparePacket.cpp \
+       $(SRC_DIR)/MenuHandler.cpp \
+       $(SRC_DIR)/TopologySetup.cpp \
+       $(SRC_DIR)/EventSetup.cpp \
+       $(SRC_DIR)/PacketSetup.cpp
 
 # Object files
 OBJS = $(patsubst $(SRC_DIR)/%.cpp, $(OBJ_DIR)/%.o, $(SRCS))
 
 # Executable
 EXEC = $(BIN_DIR)/network_simulator
+
+# Test source files
+TEST_SRCS = tests/test_main.cpp \
+            tests/test_packet.cpp \
+            tests/test_link.cpp \
+            tests/test_node.cpp \
+            tests/test_graph.cpp \
+            tests/test_routing.cpp
+
+# Non-main source files for tests
+LIB_SRCS = $(filter-out $(SRC_DIR)/main.cpp, $(SRCS))
+LIB_OBJS = $(patsubst $(SRC_DIR)/%.cpp, $(OBJ_DIR)/%.o, $(LIB_SRCS))
+TEST_OBJS = $(patsubst tests/%.cpp, $(OBJ_DIR)/%.o, $(TEST_SRCS))
+TEST_EXEC = $(BIN_DIR)/run_tests
 
 # Default target
 all: $(EXEC)
@@ -28,14 +54,31 @@ $(EXEC): $(OBJS) | $(BIN_DIR)
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp | $(OBJ_DIR)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
+$(OBJ_DIR)/%.o: tests/%.cpp | $(OBJ_DIR)
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
 $(OBJ_DIR):
 	mkdir -p $(OBJ_DIR)
 
 $(BIN_DIR):
 	mkdir -p $(BIN_DIR)
 
+# Test target
+test: $(TEST_EXEC)
+	./$(TEST_EXEC)
+
+$(TEST_EXEC): $(TEST_OBJS) $(LIB_OBJS) | $(BIN_DIR)
+	$(CXX) $(CXXFLAGS) -o $@ $^
+
 # Clean target to remove compiled objects and executable
 clean:
 	rm -rf $(OBJ_DIR) $(BIN_DIR)
 
-.PHONY: all clean
+# Rebuild
+rebuild: clean all
+
+# Run the simulator
+run: $(EXEC)
+	./$(EXEC)
+
+.PHONY: all clean rebuild run test

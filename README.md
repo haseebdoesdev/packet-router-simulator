@@ -1,248 +1,266 @@
 # Network Packet Routing Simulator
 
-A comprehensive C++ network simulation system that models packet routing across various network topologies with support for multi-path routing, packet fragmentation, priority queuing, and dynamic network events.
+A comprehensive C++17 network simulation tool for studying packet routing, congestion control, and network behavior under various conditions.
 
----
+## Features
 
-## 📋 Table of Contents
+### Core Functionality
+- **Multiple Network Topologies**: Mesh, Star, Ring, Bus, and Random
+- **Multi-path Dijkstra Routing**: With round-robin load balancing
+- **Packet Priority Queuing**: Higher priority packets processed first
+- **Packet Fragmentation**: Automatic MTU-based fragmentation and reassembly
 
-- [Features](#-features)
-- [Project Structure](#-project-structure)
-- [Requirements](#-requirements)
-- [Building the Project](#-building-the-project)
-- [Usage](#-usage)
-- [Network Topologies](#-network-topologies)
-- [Simulation Events](#-simulation-events)
-- [Configuration](#-configuration)
-- [Performance Metrics](#-performance-metrics)
-- [Author](#-author)
+### Advanced Features (v2.0)
+- **Congestion Control**: Link capacity limits with automatic rerouting
+- **Buffer Overflow Protection**: Node queue limits with packet dropping
+- **Packet Retransmission**: Automatic retry on packet loss (up to 3 attempts)
+- **ACK Mechanism**: Acknowledgment-based delivery confirmation
+- **Link/Node Failure Simulation**: Dynamic network topology changes
+- **Comprehensive Metrics**: Throughput, jitter, delay distribution, loss rate
 
----
+### Export & Visualization
+- **Graphviz Export**: Generate `.dot` files for network visualization
+- **JSON Export**: Export topology to JSON format
+- **CSV Metrics**: Export simulation results to CSV
 
-## ✨ Features
-
-### Core Simulation Capabilities
-- **Event-Driven Simulation**: Discrete event simulation with a priority queue for efficient event processing
-- **Multi-Path Routing**: Dijkstra's algorithm with support for multiple shortest paths
-- **Load Balancing**: Round-robin distribution of packets across available paths
-- **Packet Fragmentation**: Automatic fragmentation of packets exceeding MTU (1500 bytes)
-- **Priority Queuing**: Higher priority packets are processed first at each node
-
-### Network Modeling
-- **Multiple Topologies**: Support for Bus, Star, Ring, Mesh, and Random topologies
-- **Custom Networks**: Create custom network topologies by manually adding/removing links
-- **Dynamic Parameters**: Configurable bandwidth, latency, and packet loss probability per link
-
-### Fault Tolerance
-- **Link Failure/Recovery**: Simulate link failures and recoveries with automatic route recalculation
-- **Node Failure/Recovery**: Simulate node failures with packet queue clearing and route updates
-
----
-
-## 📁 Project Structure
+## Project Structure
 
 ```
 NetworkPacketRoutingFinal/
-├── include/                    # Header files
-│   ├── ComparePacket.h        # Packet priority comparator for queue ordering
-│   ├── Constants.h            # Global constants (MTU, simulation time)
-│   ├── Event.h                # Simulation event types and structure
-│   ├── Graph.h                # Network graph and topology definitions
-│   ├── Link.h                 # Network link properties
-│   ├── Node.h                 # Network node with routing table and queue
-│   ├── Packet.h               # Packet structure with fragmentation support
-│   └── Simulator.h            # Main simulator engine
-├── src/                        # Source files
-│   ├── ComparePacket.cpp      # Priority comparison implementation
-│   ├── Event.cpp              # Event constructors and comparators
-│   ├── Graph.cpp              # Topology creation and link management
-│   ├── Link.cpp               # Link constructors
-│   ├── main.cpp               # Interactive CLI and menu system
-│   ├── Node.cpp               # Node operations and routing
-│   ├── Packet.cpp             # Packet constructors
-│   └── Simulator.cpp          # Simulation engine and event handlers
-├── MakeFile.txt               # Build configuration for g++
-├── CppProperties.json         # Visual Studio C++ configuration
-└── README.md                  # This file
+├── include/
+│   ├── Constants.h          # Global configuration constants
+│   ├── Packet.h              # Packet class with retransmission support
+│   ├── Link.h                # Link class with congestion control
+│   ├── Node.h                # Node class with buffer management
+│   ├── Graph.h               # Network topology management
+│   ├── Event.h               # Event-driven simulation events
+│   ├── Simulator.h           # Main simulation engine
+│   ├── ComparePacket.h       # Priority queue comparator
+│   ├── InputUtils.h          # Input validation utilities
+│   ├── MenuHandler.h         # Menu display functions
+│   ├── TopologySetup.h       # Topology configuration
+│   ├── EventSetup.h          # Event scheduling
+│   └── PacketSetup.h         # Packet generation
+├── src/
+│   ├── main.cpp              # Entry point
+│   ├── Simulator.cpp         # Simulation logic
+│   ├── Graph.cpp             # Topology implementation
+│   ├── Node.cpp              # Node implementation
+│   ├── Link.cpp              # Link implementation
+│   ├── Packet.cpp            # Packet implementation
+│   ├── Event.cpp             # Event implementation
+│   ├── ComparePacket.cpp     # Comparator implementation
+│   ├── MenuHandler.cpp       # Menu handling
+│   ├── TopologySetup.cpp     # Topology setup
+│   ├── EventSetup.cpp        # Event setup
+│   └── PacketSetup.cpp       # Packet setup
+├── tests/
+│   ├── test_main.cpp         # Test runner
+│   ├── test_packet.cpp       # Packet unit tests
+│   ├── test_link.cpp         # Link unit tests
+│   ├── test_node.cpp         # Node unit tests
+│   ├── test_graph.cpp        # Graph unit tests
+│   └── test_routing.cpp      # Routing unit tests
+├── CMakeLists.txt            # Cross-platform build configuration
+└── README.md                 # This file
 ```
 
----
+## Building the Project
 
-## 🔧 Requirements
+### Prerequisites
+- C++17 compatible compiler (GCC 7+, Clang 5+, MSVC 2017+)
+- CMake 3.10 or higher
 
-- **Compiler**: C++17 compatible compiler (g++ 7+ or MSVC 2017+)
-- **Build System**: Make (for Unix/Linux) or Visual Studio (for Windows)
+### Build Instructions
 
----
-
-## 🏗️ Building the Project
-
-### Using Make (Linux/macOS/MinGW)
+#### Using CMake (Recommended)
 
 ```bash
-# Navigate to the project directory
-cd NetworkPacketRoutingFinal
+# Create build directory
+mkdir build
+cd build
 
-# Build the project
-make -f MakeFile.txt
+# Configure
+cmake ..
 
-# The executable will be created in bin/network_simulator
+# Build
+cmake --build .
+
+# Run
 ./bin/network_simulator
 ```
 
-### Using Visual Studio (Windows)
-
-1. Open the project folder in Visual Studio
-2. The `CppProperties.json` file configures the include paths
-3. Build using **Build > Build Solution** or press `Ctrl+Shift+B`
-
-### Manual Compilation
+#### Using Make (Linux/macOS)
 
 ```bash
-g++ -std=c++17 -O2 -I./include src/*.cpp -o network_simulator
+make -f MakeFile.txt
+./bin/network_simulator
 ```
 
----
+#### Visual Studio (Windows)
 
-## 🚀 Usage
+1. Open CMakeLists.txt in Visual Studio
+2. Select configuration (Debug/Release)
+3. Build → Build All
+4. Run the executable
 
-Run the simulator and follow the interactive menu:
+### Running Tests
+
+```bash
+cd build
+cmake --build . --target run_tests
+./bin/run_tests
+```
+
+## Usage
+
+### Quick Start
+
+1. Run the simulator
+2. Choose "Generate Predefined Topology" or "Create Custom Topology"
+3. Add events (link/node failures) if desired
+4. Generate packets
+5. Run the simulation
+6. View the performance report
+
+### Example Session
 
 ```
 === Network Simulator ===
 
 --- Main Menu ---
-1. Generate Predefined Network Topology
-2. Create Custom Network Topology
+1. Generate Predefined Topology
+2. Create Custom Topology
 3. Exit
+
+Enter your choice: 1
+
+Select a Network Topology:
+1. Bus
+2. Star
+3. Ring
+4. Mesh
+5. Random
+
+Enter your choice: 4
+Enter the number of nodes (minimum 2): 5
+
+--- Simulation Options ---
+1. Add Events
+2. Generate Packets
+3. Run Simulation
+4. Export Topology
+5. Go Back
+
+Enter your choice: 2
+...
 ```
 
-### Quick Start Example
+## Configuration
 
-1. **Select Topology**: Choose option `1` for a predefined topology (e.g., Mesh)
-2. **Set Nodes**: Enter the number of nodes (e.g., `5`)
-3. **Generate Packets**: Add packets with source, destination, size, priority, and creation time
-4. **Run Simulation**: Execute the simulation to see packet routing in action
+Key constants can be modified in `include/Constants.h`:
 
----
+| Constant | Default | Description |
+|----------|---------|-------------|
+| `MTU` | 1500 | Maximum Transmission Unit (bytes) |
+| `SIMULATION_END_TIME` | 10000.0 | Simulation duration (ms) |
+| `MAX_QUEUE_SIZE` | 100 | Maximum packets per node queue |
+| `MAX_LINK_CAPACITY` | 10 | Maximum packets in transit per link |
+| `MAX_PACKET_RETRIES` | 3 | Retransmission attempts |
+| `DEFAULT_PACKET_TIMEOUT` | 100.0 | ACK timeout (ms) |
 
-## 🌐 Network Topologies
+## Performance Metrics
 
-| Topology | Description | Min Nodes |
-|----------|-------------|-----------|
-| **Bus** | Linear chain connecting nodes sequentially | 2 |
-| **Star** | Central hub (Node 0) connected to all other nodes | 2 |
-| **Ring** | Circular connection where each node connects to two neighbors | 3 |
-| **Mesh** | Fully connected network where every node connects to every other node | 2 |
-| **Random** | Probabilistic connections with 30% connection probability | 2 |
+The simulator tracks and reports:
 
-### Link Parameters (Auto-generated)
+- **Packet Delivery Ratio**: Percentage of packets successfully delivered
+- **Average End-to-End Delay**: Mean time from generation to delivery
+- **Throughput**: Packets delivered per second
+- **Jitter**: Variation in packet delays
+- **Packet Loss Rate**: Percentage of packets lost
+- **Link Utilization**: Packets forwarded per link
+- **Congestion Events**: Number of congestion-related drops
+- **Delay Distribution**: Min, max, median, 95th percentile
 
-- **Bandwidth**: 500-5000 Mbps (70% probability) or 500-5000 Mbps (30% probability)
-- **Latency**: 10-100 ms
-- **Loss Probability**: 0-25%
+## Visualization
 
----
+### Graphviz Export
 
-## ⚡ Simulation Events
+Generate a network visualization:
 
-### Event Types
+```bash
+# After running simulation with export option
+dot -Tpng network_topology.dot -o topology.png
+```
 
-| Event | Description |
-|-------|-------------|
-| `PACKET_ARRIVAL` | A packet arrives at a node |
-| `PACKET_DEPARTURE` | A packet departs from a node to the next hop |
-| `LINK_FAILURE` | A network link becomes unavailable |
-| `LINK_RECOVERY` | A failed link is restored |
-| `NODE_FAILURE` | A node becomes inactive (all queued packets dropped) |
-| `NODE_RECOVERY` | A failed node comes back online |
+The output shows:
+- Nodes as circles (gray = inactive)
+- Links with bandwidth/latency labels
+- Color-coded links by loss probability (green < 5%, orange < 15%, red > 15%)
 
-### Event Scheduling
+## API Reference
 
-Events are processed in chronological order using a min-heap priority queue. When failures occur, routing tables are automatically recalculated.
-
----
-
-## ⚙️ Configuration
-
-Key constants are defined in `include/Constants.h`:
+### Simulator Class
 
 ```cpp
-// Maximum Transmission Unit (packet size limit)
-const int MTU = 1500;  // bytes
+// Create simulator with topology
+Simulator sim(numNodes, seed, Topology::Mesh);
 
-// Simulation duration
-const double SIMULATION_END_TIME = 10000.0;  // milliseconds
+// Initialize routing
+sim.initializeRoutingTables();
+
+// Generate packets
+sim.generatePacket(source, destination, size, priority, time);
+
+// Run simulation
+sim.run();
+
+// Export results
+sim.exportTopologyToGraphviz("topology.dot");
+sim.exportMetricsToCSV("results.csv");
 ```
 
----
+### Graph Class
 
-## 📊 Performance Metrics
+```cpp
+// Add/remove links
+graph.addLink(from, to, bandwidth, latency, lossProbability);
+graph.removeLink(from, to);
 
-At the end of each simulation, the following metrics are reported:
+// Find links
+Link* link = graph.findLink(from, to);
 
-| Metric | Description |
-|--------|-------------|
-| **Total Packets Generated** | Number of packets created during simulation |
-| **Total Packets Delivered** | Number of packets successfully reaching destination |
-| **Packet Delivery Ratio** | Percentage of packets successfully delivered |
-| **Average End-to-End Delay** | Mean time for packets to travel from source to destination |
-| **Link Utilization** | Number of packets forwarded over each link |
-
-### Sample Output
-
-```
---- Performance Report ---
-Total Packets Generated: 10
-Total Packets Delivered: 8
-Packet Delivery Ratio: 80.00%
-Average End-to-End Delay: 45.32 ms
-
-Link Utilization (Packets Forwarded):
-   Link (0<->1): 5 packets
-   Link (1<->2): 3 packets
------------------------------------
+// Export
+graph.exportToGraphviz("network.dot");
+graph.exportToJSON("network.json");
 ```
 
----
+## Version History
 
-## 🧮 Algorithms
+### v2.0 (Current)
+- Fixed static memoization bug in routing
+- Added congestion control
+- Added buffer overflow protection
+- Added packet retransmission
+- Added comprehensive performance metrics
+- Modularized codebase
+- Added unit tests
+- Added CMake build system
+- Added visualization export
 
-### Multi-Path Dijkstra's Algorithm
+### v1.0
+- Initial release
+- Basic routing simulation
+- Multiple topologies
+- Packet fragmentation
 
-The simulator uses a modified Dijkstra's algorithm that:
-1. Finds all shortest paths (not just one)
-2. Stores multiple next-hops for load balancing
-3. Uses round-robin selection for packet distribution
+## License
 
-### Packet Fragmentation
+This project was created for educational purposes as part of a Data Structures course assignment.
 
-When a packet exceeds MTU:
-1. Packet is split into fragments of MTU size
-2. Each fragment carries the same packet ID with fragment number
-3. Destination node reassembles all fragments before delivering
+## Author
 
----
-
-## 👥 Authors
-
-| Name | Role |
-|------|------|
-| **Abdul Haseeb** | Developer |
-| **Rameesha Akram** | Developer |
-| **Urwa Tul Wusqa** | Developer |
-
----
-
-## 🎓 Academic Information
-
-- **Course**: Data Structures and Algorithms (DSA)
-- **Project Type**: Semester Project
-- **Instructor**: Sir Tanveer Ahmad
-
----
-
-## 📄 License
-
-This project was created for educational purposes as part of a semester project for Data Structures and Algorithms.
-
+**Abdul Haseeb**  
+Registration: FA23-BCS-120  
+Course: Information Technology  
+Submitted to: Ma'am Haseena Kainat
